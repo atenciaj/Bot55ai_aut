@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot55AI · Panel de despliegue</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#121b2d; --panel2:#18243a; --line:#233350;
+  --txt:#e6eefc; --mut:#8fa3c4; --acc:#3ddc97; --acc2:#5aa9ff;
+  --warn:#ffc857; --bad:#ff6b6b; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(1200px 600px at 15% -10%,#172a4a 0%,var(--bg) 55%);color:var(--txt)}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#071018}
+h1{font-size:19px;margin:0}
+.sub{color:var(--mut);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px;white-space:nowrap}
+.chip b{color:#fff}
+.chip.ok{border-color:#1e6a4c;color:var(--acc)}
+.chip.bad{border-color:#7a2b2b;color:var(--bad)}
+.chip.warn{border-color:#7a6420;color:var(--warn)}
+main{padding:20px 24px;display:grid;grid-template-columns:minmax(330px,1.05fr) minmax(330px,1fr) minmax(330px,1.1fr);gap:16px;align-items:start}
+.card{background:linear-gradient(180deg,var(--panel),#101828);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label{display:block;font-size:11px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:8px 9px;font-size:13px}
+input:focus,select:focus{outline:2px solid #2a5c9a}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600}
+button:hover{border-color:#3a5a8f}
+button.primary{background:linear-gradient(135deg,#2fbf82,#1e8e63);border:0;color:#04140d}
+button.danger{border-color:#7a2b2b;color:#ffb3b3}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.metric .k{font-size:11px;color:var(--mut)}
+.metric .v{font-size:17px;font-weight:700;margin-top:2px}
+.metric .v.small{font-size:14px}
+.heat{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.cell{aspect-ratio:1.6/1;border-radius:4px;display:grid;place-items:center;font-size:9px;color:#dbe7ff;background:#16233a}
+.heatlegend{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:11px}
+.pos{color:var(--acc)} .neg{color:var(--bad)}
+pre{margin:0;background:#0a1120;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:230px;overflow:auto;font-size:11px;line-height:1.45;color:#c7d6f0}
+.wide{grid-column:1/-1}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.hint{font-size:11px;color:var(--mut);margin-top:8px}
+.toast{position:fixed;right:18px;bottom:18px;background:#12233d;border:1px solid #2a5c9a;padding:10px 14px;border-radius:11px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:420px}
+.toast.show{opacity:1}
+@media(max-width:1150px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+@media(max-width:760px){main{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">55</div>
+    <div>
+      <h1>Bot55AI · Panel de despliegue</h1>
+      <div class="sub">Q-Learning tabular 100×4 · 10 regímenes · auto-pausa · velas cerradas (shift 1)</div>
+    </div>
+  </div>
+  <div class="chips" id="chips">
+    <span class="chip" id="cBot">bot: —</span>
+    <span class="chip" id="cMode">modo: —</span>
+    <span class="chip" id="cSym">—</span>
+    <span class="chip" id="cPx">precio: —</span>
+    <span class="chip" id="cEq">equity: —</span>
+  </div>
+</header>
+
+<main>
+  <!-- Configuración / despliegue -->
+  <section class="card">
+    <h2>Despliegue</h2>
+    <div class="grid2">
+      <div><label>Símbolo</label><input id="symbol" value="BTCUSDT"></div>
+      <div><label>Intervalo</label>
+        <select id="interval">
+          <option>1m</option><option>3m</option><option>5m</option><option>15m</option>
+          <option>30m</option><option>1h</option><option>2h</option><option>4h</option><option>1d</option>
+        </select>
+      </div>
+      <div><label>Modo</label><select id="mode"><option value="paper">paper (simulado)</option><option value="testnet">testnet (órdenes reales)</option></select></div>
+      <div><label>Número mágico</label><input id="magic" type="number" value="5501"></div>
+      <div><label>Equity inicial (USDT)</label><input id="equity" type="number" step="10" value="1000"></div>
+      <div><label>Riesgo por trade (%)</label><input id="risk_per_trade_pct" type="number" step="0.05" value="0.5"></div>
+      <div><label>Apalancamiento</label><input id="leverage" type="number" value="5"></div>
+      <div><label>Poll (s)</label><input id="poll_seconds" type="number" value="30"></div>
+      <div><label>Coste máx. comisiones / riesgo</label><input id="max_fee_r" type="number" step="0.05" value="0.25"></div>
+    </div>
+    <h2 style="margin-top:16px">IA (Q-Learning)</h2>
+    <div class="grid3">
+      <div><label>α alpha</label><input id="alpha" type="number" step="0.01" value="0.1"></div>
+      <div><label>γ gamma</label><input id="gamma" type="number" step="0.01" value="0.9"></div>
+      <div><label>ε inicio</label><input id="epsilon_start" type="number" step="0.05" value="0.9"></div>
+      <div><label>ε mínimo</label><input id="epsilon_min" type="number" step="0.01" value="0.05"></div>
+      <div><label>ε decaimiento</label><input id="epsilon_decay" type="number" step="0.001" value="0.995"></div>
+      <div><label>Peso pérdida</label><input id="loss_weight" type="number" step="0.1" value="1.5"></div>
+      <div><label>R:R calidad</label><input id="quality_rr" type="number" step="0.1" value="1.5"></div>
+      <div><label>Bonus calidad</label><input id="quality_bonus" type="number" step="0.05" value="1.25"></div>
+      <div><label>Lookback</label><input id="lookback" type="number" value="100"></div>
+    </div>
+    <h2 style="margin-top:16px">Auto-pausa</h2>
+    <div class="grid2">
+      <div><label>Drawdown máx. (0–0.9)</label><input id="drawdown_pct" type="number" step="0.01" value="0.1"></div>
+      <div><label>Mín. trades para evaluar</label><input id="min_trades" type="number" value="30"></div>
+      <div><label>Win rate mínimo</label><input id="min_win_rate" type="number" step="0.01" value="0.35"></div>
+      <div><label>Profit factor mínimo</label><input id="min_profit_factor" type="number" step="0.05" value="0.8"></div>
+    </div>
+    <div class="buttons">
+      <button class="primary" id="btnDeploy">▲ Desplegar bot</button>
+      <button id="btnStop">■ Detener</button>
+      <button id="btnTick" class="ghost">Ejecutar 1 tick</button>
+      <button id="btnWarmup" class="ghost">Aprender historial (300 velas)</button>
+      <button id="btnSave" class="ghost">Guardar config</button>
+      <button id="btnResume" class="ghost">Reanudar pausa</button>
+      <button id="btnResetQ" class="danger ghost">Reiniciar Q-Table</button>
+    </div>
+    <div class="hint" id="envHint">Entorno: comprobando claves testnet…</div>
+  </section>
+
+  <!-- Estado -->
+  <section class="card">
+    <h2>Estado del bot</h2>
+    <div class="metrics">
+      <div class="metric"><div class="k">Régimen</div><div class="v" id="mRegime">—</div></div>
+      <div class="metric"><div class="k">Estado Q (0–99)</div><div class="v" id="mState">—</div></div>
+      <div class="metric"><div class="k">Decisión actual</div><div class="v" id="mAction">—</div></div>
+      <div class="metric"><div class="k">Equity / PnL abierto</div><div class="v small" id="mEquity">—</div></div>
+      <div class="metric"><div class="k">Posición</div><div class="v small" id="mPosition">—</div></div>
+      <div class="metric"><div class="k">Trades / Aciertos</div><div class="v small" id="mTrades">—</div></div>
+      <div class="metric"><div class="k">Win rate</div><div class="v" id="mWR">—</div></div>
+      <div class="metric"><div class="k">Profit factor</div><div class="v" id="mPF">—</div></div>
+      <div class="metric"><div class="k">Drawdown</div><div class="v" id="mDD">—</div></div>
+      <div class="metric"><div class="k">ε exploración</div><div class="v" id="mEps">—</div></div>
+      <div class="metric"><div class="k">Episodios / Recompensa</div><div class="v small" id="mEp">—</div></div>
+      <div class="metric"><div class="k">Celdas Q activas</div><div class="v" id="mQnz">—</div></div>
+    </div>
+    <div class="hint" id="statusMeta">Sin datos todavía.</div>
+  </section>
+
+  <!-- Q-Table -->
+  <section class="card">
+    <h2>Q-Table (100 estados × 4 acciones)</h2>
+    <div class="heat" id="heat"></div>
+    <div class="heatlegend"><span>HOLD · BUY · SELL · CLOSE</span><span id="heatMax">máx: —</span></div>
+    <div class="hint">Cada fila es un estado (0–99); verde = valor Q positivo, rojo = negativo, gris = sin experiencia.</div>
+  </section>
+
+  <!-- Trades y logs -->
+  <section class="wide split">
+    <div class="card">
+      <h2>Últimas operaciones</h2>
+      <div style="overflow:auto;max-height:260px">
+        <table id="tradesTbl">
+          <thead><tr><th>Hora</th><th>Lado</th><th>Entry</th><th>Exit</th><th>PnL</th><th>R:R</th><th>Motivo</th><th>Régimen</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Log del bot</h2>
+      <pre id="logs">—</pre>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+const $ = id => document.getElementById(id);
+function toast(msg, ms=3200){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),ms); }
+async function api(path, opts={}){
+  const sep = path.includes('?') ? '&' : '?';
+  const url = path + (TOKEN ? sep + 'token=' + encodeURIComponent(TOKEN) : '');
+  const r = await fetch(url, opts);
+  const ct = r.headers.get('content-type') || '';
+  const body = ct.includes('json') ? await r.json() : await r.text();
+  if(!r.ok) throw new Error(body.error || body.detail || ('HTTP ' + r.status));
+  return body;
+}
+function num(v, d=2){ return (v===null || v===undefined || isNaN(v)) ? '—' : Number(v).toFixed(d); }
+
+function fillConfig(cfg){
+  $('symbol').value = cfg.symbol; $('interval').value = cfg.interval;
+  $('mode').value = cfg.mode; $('magic').value = cfg.magic;
+  $('equity').value = cfg.equity; $('risk_per_trade_pct').value = cfg.risk_per_trade_pct;
+  $('leverage').value = cfg.leverage; $('poll_seconds').value = cfg.poll_seconds;
+  if(cfg.max_fee_r!==undefined) $('max_fee_r').value = cfg.max_fee_r;
+  const ai = cfg.ai || {}, rk = cfg.risk || {};
+  [['alpha'],['gamma'],['epsilon_start'],['epsilon_min'],['epsilon_decay'],['loss_weight'],['quality_rr'],['quality_bonus'],['lookback']].forEach(([k])=>{ if(ai[k]!==undefined) $(k).value = ai[k]; });
+  [['drawdown_pct'],['min_trades'],['min_win_rate'],['min_profit_factor']].forEach(([k])=>{ if(rk[k]!==undefined) $(k).value = rk[k]; });
+}
+function readConfig(){
+  const g = id => $(id).value;
+  return {
+    symbol: g('symbol').trim().toUpperCase(), interval: g('interval'), mode: g('mode'),
+    magic: parseInt(g('magic'),10), poll_seconds: parseInt(g('poll_seconds'),10),
+    equity: parseFloat(g('equity')), risk_per_trade_pct: parseFloat(g('risk_per_trade_pct')),
+    leverage: parseInt(g('leverage'),10), max_fee_r: parseFloat(g('max_fee_r')),
+    ai: { alpha: parseFloat(g('alpha')), gamma: parseFloat(g('gamma')),
+          epsilon_start: parseFloat(g('epsilon_start')), epsilon_min: parseFloat(g('epsilon_min')),
+          epsilon_decay: parseFloat(g('epsilon_decay')), loss_weight: parseFloat(g('loss_weight')),
+          quality_rr: parseFloat(g('quality_rr')), quality_bonus: parseFloat(g('quality_bonus')),
+          lookback: parseInt(g('lookback'),10) },
+    risk: { drawdown_pct: parseFloat(g('drawdown_pct')), min_trades: parseInt(g('min_trades'),10),
+            min_win_rate: parseFloat(g('min_win_rate')), min_profit_factor: parseFloat(g('min_profit_factor')) }
+  };
+}
+
+function renderStatus(st, info){
+  if(!st){ $('statusMeta').textContent = 'El bot aún no ha ejecutado ningún tick.'; return; }
+  const running = !!(info && info.running);
+  const paused = !!st.paused;
+  $('cBot').textContent = 'bot: ' + (running ? 'EN MARCHA' : 'detenido') + (paused ? ' · PAUSADO' : '');
+  $('cBot').className = 'chip ' + (running ? (paused ? 'warn' : 'ok') : '');
+  $('cMode').textContent = 'modo: ' + st.mode;
+  $('cMode').className = 'chip ' + (st.mode==='testnet' ? 'warn' : 'ok');
+  $('cSym').textContent = st.symbol + ' · ' + st.interval;
+  $('cPx').textContent = 'precio: ' + num(st.price, 2);
+  $('cEq').textContent = 'equity: ' + num(st.equity, 2) + ' USDT';
+  $('mRegime').textContent = st.regime || '—';
+  $('mState').textContent = st.state;
+  $('mAction').textContent = ['HOLD','BUY','SELL','CLOSE'][st.action] ?? st.action;
+  $('mEquity').textContent = num(st.equity,2) + ' / ' + (st.open_pnl>=0?'+':'') + num(st.open_pnl,2);
+  $('mPosition').textContent = st.position ? (st.position.side + ' ' + num(st.position.qty,4) + ' @ ' + num(st.position.entry,2) + ' · SL ' + num(st.position.sl,2) + ' · TP ' + num(st.position.tp,2)) : 'plana';
+  $('mTrades').textContent = st.trades + ' / ' + st.wins;
+  $('mWR').textContent = (st.win_rate*100).toFixed(1) + '%';
+  $('mPF').textContent = st.profit_factor===null ? '∞' : num(st.profit_factor,2);
+  $('mDD').textContent = (st.drawdown*100).toFixed(1) + '%';
+  $('mEps').textContent = num(st.epsilon,3);
+  $('mEp').textContent = st.episodes + ' / ' + num(st.cum_reward,2);
+  $('mQnz').textContent = st.q_nonzero + '/400';
+  const d = st.detail || {};
+  $('statusMeta').textContent = `ADX ${num(d.adx,1)} · RSI ${num(d.rsi,1)} · ATR ${num(d.atr,2)} · rank ATR ${num(d.atr_rank,0)}%` +
+    (st.pause_reason ? ` · AUTO-PAUSA: ${st.pause_reason}` : '') +
+    (st.last_error ? ` · último error: ${st.last_error}` : '') +
+    ` · pid ${info && info.pid ? info.pid : '—'} · ${st.ts ? new Date(st.ts).toLocaleString() : ''}`;
+}
+
+function renderHeat(q, maxAbs){
+  const heat = $('heat'); heat.innerHTML = '';
+  const m = maxAbs || 1;
+  for(let s=0; s<100; s++){
+    const row = q[s] || [0,0,0,0];
+    for(let a=0; a<4; a++){
+      const v = row[a];
+      const c = document.createElement('div');
+      c.className = 'cell';
+      c.title = `estado ${s} · ${['HOLD','BUY','SELL','CLOSE'][a]} = ${Number(v).toFixed(3)}`;
+      c.textContent = Math.abs(v) > 1e-9 ? Number(v).toFixed(1) : '';
+      if(Math.abs(v) > 1e-9){
+        const t = Math.min(1, Math.abs(v)/m);
+        c.style.background = v > 0 ? `rgba(61,220,151,${0.12+0.75*t})` : `rgba(255,107,107,${0.12+0.75*t})`;
+        c.style.color = '#04120c';
+      }
+      heat.appendChild(c);
+    }
+  }
+  $('heatMax').textContent = 'máx: ' + (maxAbs ? maxAbs.toFixed(2) : '—');
+}
+
+function renderTrades(rows){
+  const tb = $('tradesTbl').querySelector('tbody'); tb.innerHTML = '';
+  if(!rows.length){ tb.innerHTML = '<tr><td colspan="8" style="color:var(--mut)">Sin operaciones cerradas todavía.</td></tr>'; return; }
+  rows.slice().reverse().forEach(t=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${new Date(t.ts).toLocaleString()}</td><td>${t.side}</td>
+      <td>${Number(t.entry).toFixed(2)}</td><td>${Number(t.exit).toFixed(2)}</td>
+      <td class="${t.pnl>=0?'pos':'neg'}">${t.pnl>=0?'+':''}${Number(t.pnl).toFixed(2)}</td>
+      <td>${Number(t.rr || 0).toFixed(2)}</td><td>${t.reason}</td><td>${t.regime}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+let refreshing = false;
+async function refresh(){
+  if(refreshing) return;
+  refreshing = true;
+  try{
+    const info = await api('/api/status');
+    renderStatus(info.status, info);
+    const env = info.env || {};
+    $('envHint').textContent = `Entorno: claves testnet ${env.testnet_keys ? 'presentes ✓' : 'ausentes (solo paper)'} · config ${info.config_path || 'config.json'} · Q-Table ${info.state_file || '—'}`;
+    $('btnDeploy').disabled = !!info.running;
+    $('btnStop').disabled = !info.running;
+    // cada bloque se actualiza en cuanto llega, sin esperar a los demás
+    api('/api/qtables').then(qt=>renderHeat(qt.q, qt.max_abs)).catch(()=>{});
+    api('/api/trades?limit=30').then(tr=>renderTrades(tr.trades || [])).catch(()=>{});
+    api('/api/logs?lines=60').then(lg=>{ $('logs').textContent = (lg.lines || []).join('\n') || '—'; }).catch(()=>{});
+  }catch(e){
+    $('statusMeta').textContent = 'Error consultando estado: ' + e.message;
+  }finally{
+    refreshing = false;
+  }
+}
+
+$('btnSave').onclick = async () => {
+  try{ await api('/api/config', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({config: readConfig()})}); toast('Configuración guardada'); }
+  catch(e){ toast('Error: ' + e.message, 5000); }
+};
+$('btnDeploy').onclick = async () => {
+  try{ const r = await api('/api/deploy', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({config: readConfig()})}); toast('Bot desplegado (pid ' + r.pid + ')'); refresh(); }
+  catch(e){ toast('Error al desplegar: ' + e.message, 5000); }
+};
+$('btnStop').onclick = async () => {
+  try{ await api('/api/stop', {method:'POST'}); toast('Bot detenido'); refresh(); }
+  catch(e){ toast('Error al detener: ' + e.message, 5000); }
+};
+$('btnTick').onclick = async () => {
+  try{ $('btnTick').disabled = true; const r = await api('/api/tick', {method:'POST'}); toast(r.ok ? 'Tick ejecutado' : ('Error en tick: ' + (r.output||'').slice(0,160)), 4500); }
+  catch(e){ toast('Error en tick: ' + e.message, 5000); }
+  finally{ $('btnTick').disabled = false; refresh(); }
+};
+$('btnWarmup').onclick = async () => {
+  if(!confirm('¿Aprender con las últimas 300 velas cerradas? Se reinicia el estado paper antes.')) return;
+  try{
+    $('btnWarmup').disabled = true;
+    // detener no hace falta (la API exige bot parado); el warmup parte del estado actual
+    const r = await api('/api/warmup', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({steps: 300})});
+    toast(r.ok ? ('Warmup hecho: ' + (r.status ? r.status.trades + ' trades' : '')) : ('Error: ' + (r.output||'').slice(0,160)), 4500);
+  }catch(e){ toast('Error en warmup: ' + e.message, 5000); }
+  finally{ $('btnWarmup').disabled = false; refresh(); }
+};
+$('btnResume').onclick = async () => {
+  try{ await api('/api/reset-pause', {method:'POST'}); toast('Auto-pausa reanudada'); refresh(); }
+  catch(e){ toast('Error: ' + e.message, 5000); }
+};
+$('btnResetQ').onclick = async () => {
+  if(!confirm('¿Borrar la Q-Table y reiniciar el aprendizaje? El bot debe estar detenido.')) return;
+  try{ await api('/api/reset-qtable', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({confirm:true})}); toast('Q-Table reiniciada'); refresh(); }
+  catch(e){ toast('Error: ' + e.message, 5000); }
+};
+
+(async function init(){
+  try{ const cfg = await api('/api/config'); fillConfig(cfg.config || cfg); }catch(e){ toast('No se pudo cargar la config: ' + e.message, 5000); }
+  refresh();
+  setInterval(refresh, 4000);
+})();
+</script>
+</body>
+</html>

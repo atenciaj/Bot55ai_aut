@@ -1,0 +1,35 @@
+{
+  "symbol": "BTCUSDT",
+  "interval": "5m",
+  "mode": "paper",
+  "magic": 5501,
+  "poll_seconds": 30,
+  "equity": 1000.0,
+  "risk_per_trade_pct": 0.5,
+  "leverage": 5,
+  "fee_pct": 0.05,
+  "ai": {
+    "alpha": 0.1,
+    "gamma": 0.9,
+    "epsilon_start": 0.9,
+    "epsilon_min": 0.05,
+    "epsilon_decay": 0.995,
+    "loss_weight": 1.5,
+    "quality_rr": 1.5,
+    "quality_bonus": 1.25,
+    "lookback": 100,
+    "explore_with_trend_only": true,
+    "block_countertrend": false,
+    "skip_regimes": [],
+    "sl_scale": 1.0,
+    "tp_scale": 1.0
+  },
+  "risk": {
+    "drawdown_pct": 0.1,
+    "min_trades": 30,
+    "min_win_rate": 0.35,
+    "min_profit_factor": 0.8
+  },
+  "state_dir": "state",
+  "max_fee_r": 0.35
+}

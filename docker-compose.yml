@@ -1,0 +1,15 @@
+services:
+  bot55ai:
+    build: .
+    ports:
+      - "8755:8755"
+    environment:
+      # Define el token en tu entorno o en un .env local; nunca lo escribas aquí.
+      BOT55AI_TOKEN: "${BOT55AI_TOKEN:-}"
+      # Solo necesarias si mode=testnet (déjalas vacías para paper):
+      BINANCE_TESTNET_KEY: "${BINANCE_TESTNET_KEY:-}"
+      BINANCE_TESTNET_SECRET: "${BINANCE_TESTNET_SECRET:-}"
+    volumes:
+      - ./state:/app/state
+      - ./config.json:/app/config.json
+    restart: unless-stopped
