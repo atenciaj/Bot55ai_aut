@@ -594,7 +594,7 @@ def git_push() -> dict:
     out = {"pushed": False, "push_error": None}
     try:
         if token:
-            url = f"https://x-access-token:{token}@github.com/atenciaj/Bot55AI.git"
+            url = f"https://x-access-token:{token}@github.com/atenciaj/Bot55AI_AUT.git"
             cmd = ["git", "push", url, "HEAD:main"]
         else:
             cmd = ["git", "push", "origin", "HEAD:main"]
