@@ -143,7 +143,7 @@ Cada día:
 2. Descarga 45 días de velas 5m de Binance (caché incremental en `state/btcache_btc5m.json`) y simula el bot real sobre ellas.
 3. Prueba variantes de configuración en **train (65 %) y test (35 %)**: `explore_with_trend_only`, `block_countertrend`, `max_fee_r` (0.35/0.50), escalas de SL/TP (0.85/1.15) y regímenes negativos detectados **solo en train** (`skip_regimes`).
 4. Solo aplica a `config.json` una variante que mejore al baseline en PF y PnL **en train y en test** (≥15 ops test). Si ninguna cumple, no toca la configuración.
-5. Pasa los tests, escribe el informe en `reports/daily/AAAA-MM-DD.md` (+ `reports/latest.md`), hace commit y empuja a GitHub (`atenciaj/Bot55AI`). El push usa `GITHUB_TOKEN` (o `GH_TOKEN`) si está en el entorno; si falta, el commit queda local y el informe lo indica.
+5. Pasa los tests, escribe el informe en `reports/daily/AAAA-MM-DD.md` (+ `reports/latest.md`), hace commit y empuja a GitHub (`atenciaj/Bot55AI_AUT`). El push usa `GITHUB_TOKEN` (o `GH_TOKEN`) si está en el entorno; si falta, el commit queda local y el informe lo indica.
 6. Si cambió la configuración y el bot está plano, lo reinicia para aplicar el cambio; si hay posición abierta crea `state/PENDING_RESTART` y se reinicia en la siguiente revisión con el bot plano.
 
 ```bash
@@ -157,7 +157,7 @@ Config nueva relacionada (todas por defecto neutras): `ai.explore_with_trend_onl
 
 > Para que la carga a GitHub funcione, añade en hPanel la variable de entorno
 > `GITHUB_TOKEN` (fine-grained PAT con permiso Contents: read/write sobre
-> `atenciaj/Bot55AI`) y reinicia el servicio de Hermes si hace falta. Nunca se
+> `atenciaj/Bot55AI_AUT`) y reinicia el servicio de Hermes si hace falta. Nunca se
 > guarda en el repo ni se imprime en los informes.
 
 ## Docker
