@@ -1,17 +1,17 @@
-# BOT55AI · Revisión diaria 2026-12-17 (00:00 UTC)
+# BOT55AI · Revisión diaria 2026-12-18 (00:00 UTC)
 
 ## 1. Resumen ejecutivo
 - Cuenta: **985.65 USDT** · 15 operaciones cerradas · acierto 46.7% · PF **0.89** · PnL **-3.09 USDT** · DD máx 1.63%.
-- Posición abierta: no · régimen quiet_range · estado 1 · ε 0.2319.
+- Posición abierta: sí ({'side': 'SHORT', 'qty': 0.011545, 'entry': 44820.2, 'sl': 45076.3135, 'tp': 44393.3441, 'entry_time': 1797551700000, 'entry_ts': 1797552031771, 'state': 21, 'action': 2, 'regime': 'bear_volatile', 'sl_mult': 1.5, 'tp_mult': 2.5}) · régimen bear_volatile · estado 21 · ε 0.2319.
 - Cambios: **ninguno** (ninguna variante superó al baseline en train y test).
-- Backtest: 12959 velas 5m (2026-11-03 → 2026-12-17); corte train/test 2026-12-02T08:30 UTC.
+- Backtest: 12959 velas 5m (2026-11-03 → 2026-12-17); corte train/test 2026-12-02T10:20 UTC.
 
 ## 2. Operaciones en vivo
 - Totales: n=15, ganadas=7, acierto=46.7%, PF=0.89, PnL=-3.09, media=-0.206/op, DD=1.63%.
 - **Exploración (q_action=0)**: n=7, PnL=-4.74, acierto=42.9%.
 - **Aprendidas (q_action≠0)**: n=8, PnL=1.65, acierto=50.0%.
 - **Contra-tendencia** (SHORT en bull_* o LONG en bear_*): n=3, PnL=-4.84, acierto=33.3%.
-- Vetos por comisiones (max_fee_r): **0** entradas omitidas en el log.
+- Vetos por comisiones (max_fee_r): **4** entradas omitidas en el log.
 
 ### Por régimen (peor primero)
 | Régimen | n | PnL | Acierto |
@@ -60,6 +60,7 @@
 ## 4. Conjeturas automáticas
 - Las entradas por exploración (q_action=0) acumulan -4.74 USDT en 7 ops: la exploración aleatoria está costando dinero; candidato: `explore_with_trend_only`.
 - Las operaciones contra el régimen dominante acumulan -4.84 USDT en 3 ops; candidato: `block_countertrend`.
+- Hay 4 entradas vetadas por comisiones (max_fee_r=0.35): si el edge bruto es positivo, relajar max_fee_r podría aumentar muestra; se prueba en backtest.
 - Peor régimen en vivo: bull_normal (2 ops, -7.08 USDT).
 
 ## 5. Backtests (simulador fiel, 45 días 5m)
@@ -67,30 +68,35 @@ Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseli
 
 | Variante | n train | PF train | PnL train | n test | PF test | PnL test | DD test | n full | PnL full | Veredicto |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| base | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | BASE |
-| explore_trend | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | no |
-| block_countertrend | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | no |
-| fee_0.35 | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | no |
-| fee_0.50 | 276 | 0.67 | -236.94 | 147 | 0.78 | -73.75 | 9.71% | 423 | -310.68 | no |
-| trend+block | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | no |
-| trend+fee0.35 | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | no |
-| block+fee0.35 | 212 | 0.92 | -38.77 | 153 | 0.76 | -100.19 | 13.91% | 365 | -138.96 | no |
-| sl_0.85 | 193 | 0.85 | -65.99 | 139 | 0.69 | -117.34 | 15.35% | 332 | -183.33 | no |
-| tp_0.85 | 216 | 0.77 | -106.83 | 161 | 0.86 | -50.91 | 9.11% | 377 | -157.74 | no |
-| sl_1.15 | 211 | 0.90 | -45.94 | 155 | 0.95 | -17.62 | 7.35% | 366 | -63.57 | no |
-| tp_1.15 | 189 | 0.85 | -68.97 | 141 | 0.80 | -82.54 | 11.24% | 330 | -151.51 | no |
-| skip_bear_volatile | 102 | 0.79 | -60.01 | 123 | 0.70 | -117.24 | 15.19% | 225 | -177.25 | no |
-| skip_bull_volatile | 160 | 0.83 | -66.33 | 148 | 0.82 | -75.49 | 12.62% | 308 | -141.82 | no |
-| skip_volatile_range | 206 | 0.88 | -59.62 | 135 | 0.79 | -71.39 | 11.77% | 341 | -131.01 | no |
-| skip_bull_normal | 199 | 0.87 | -54.73 | 140 | 0.80 | -67.78 | 9.87% | 339 | -122.51 | no |
-| skip_bad_all | 28 | 0.64 | -41.99 | 75 | 0.77 | -64.93 | 10.19% | 103 | -106.93 | no |
+| base | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | BASE |
+| explore_trend | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | no |
+| block_countertrend | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | no |
+| fee_0.35 | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | no |
+| fee_0.50 | 285 | 0.65 | -258.68 | 157 | 0.80 | -68.92 | 8.98% | 442 | -327.60 | no |
+| trend+block | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | no |
+| trend+fee0.35 | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | no |
+| block+fee0.35 | 201 | 1.04 | 15.64 | 158 | 0.85 | -66.94 | 10.63% | 359 | -51.30 | no |
+| sl_0.85 | 188 | 0.86 | -62.86 | 151 | 0.99 | -2.41 | 8.72% | 339 | -65.27 | no |
+| tp_0.85 | 219 | 0.88 | -53.82 | 170 | 0.84 | -67.18 | 10.52% | 389 | -121.00 | no |
+| sl_1.15 | 208 | 0.70 | -139.49 | 149 | 0.85 | -49.26 | 7.82% | 357 | -188.75 | no |
+| tp_1.15 | 193 | 0.93 | -31.25 | 138 | 0.74 | -105.89 | 12.2% | 331 | -137.14 | no |
+| skip_bull_volatile | 172 | 0.82 | -72.86 | 152 | 0.81 | -81.39 | 12.79% | 324 | -154.25 | no |
+| skip_transition | 203 | 0.92 | -36.14 | 145 | 0.86 | -53.35 | 10.76% | 348 | -89.49 | no |
+| skip_bad_all | 163 | 0.99 | -3.76 | 153 | 0.87 | -56.94 | 13.24% | 316 | -60.70 | no |
 
 ## 6. Cambios y verificación
-- Modo: DRY-RUN (sin aplicar).
+- Modo: REAL.
 - Config aplicada: {}
-- Tests: OK — ['(dry-run)']
-- Git: sin commit · push NO 
-- Reinicio: pendiente
+- Tests: OK — ['Ran 25 tests in 3.762s', '', 'OK']
+- Git: commit local OK · push NO (https://github.com/atenciaj/Bot55AI.git
+ ! [rejected]        HEAD -> main (fetch first)
+error: failed to push some refs to 'https://github.com/atenciaj/Bot55AI.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.)
+- Reinicio: no requerido
 
 ## 7. Próximos pasos / hipótesis a vigilar
 - Seguir comparando cada día el forward con el backtest; si el PF forward cae por debajo de 0.85 durante 3 revisiones seguidas, replantear la exploración y el sizing.
