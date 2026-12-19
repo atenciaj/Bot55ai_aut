@@ -911,25 +911,8 @@ def main() -> int:
             decision["overrides"] = {}
             cfg = load_config(cfg_path)
 
-    report = build_report(live, bt, cfg, decision, tests,
-                          {"commit": None, "pushed": False}, {"status": "pendiente"},
-                          args.dry_run)
-    if data_err:
-        report += f"\n> Backtest no ejecutado: {data_err}\n"
-
-    # escribir informe
-    (DAILY / f"{day}.md").write_text(report, encoding="utf-8")
-    (DAILY / f"{day}.json").write_text(json.dumps({
-        "date": day, "dry_run": args.dry_run, "live": live, "backtest": bt,
-        "decision": decision, "tests": tests,
-    }, ensure_ascii=False, default=str), encoding="utf-8")
-    (REPORTS / "latest.md").write_text(report, encoding="utf-8")
-    idx = REPORTS / "INDEX.md"
-    lines = idx.read_text(encoding="utf-8").splitlines() if idx.exists() else ["# BOT55AI · índice de revisiones diarias", ""]
-    lines.append(f"- {day}: reports/daily/{day}.md")
-    idx.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
     restart = {"status": "dry-run"}
+    git = {"committed": False, "pushed": False, "commit": None, "push_error": None}
     if not args.dry_run:
         changed = bool(decision.get("overrides"))
         if args.review_only:
@@ -938,31 +921,46 @@ def main() -> int:
             restart = restart_bot_if_needed(changed, cfg_path)
         else:
             restart = {"status": "omitido (--no-restart)"}
+        # 1) commit único de config/código/tests (sin informe) y push.
+        #    El informe se escribe y commitea DESPUÉS, en un commit propio, ya con
+        #    el estado real de git/reinicio. Nunca --amend tras un push: deja el
+        #    remoto con el informe viejo y bloquea todo push futuro (commits
+        #    gemelos: mismo mensaje, distinto hash, non-fast-forward silenciado).
         git = git_commit_push(
-            ["config.json", "daily_review.py", "qlearn55.py", "bot55ai.py", "tests",
-             "reports/daily", "reports/latest.md", "reports/INDEX.md", "README.md"],
+            ["config.json", "daily_review.py", "qlearn55.py", "bot55ai.py", "tests", "README.md"],
             f"BOT55AI revision diaria {day}: "
             f"{decision['chosen']['name'] if (decision.get('chosen') and decision.get('overrides')) else ('review-only' if args.review_only else 'sin cambios')}",
             push=not args.no_push,
         )
-        # reescribir el informe con el estado final de git/reinicio
-        report = build_report(live, bt, cfg, decision, tests, git, restart, False)
-        (DAILY / f"{day}.md").write_text(report, encoding="utf-8")
-        (REPORTS / "latest.md").write_text(report, encoding="utf-8")
-        (DAILY / f"{day}.json").write_text(json.dumps({
-            "date": day, "dry_run": False, "live": live, "backtest": bt,
-            "decision": decision, "tests": tests, "git": git, "restart": restart,
-        }, ensure_ascii=False, default=str), encoding="utf-8")
-        if git.get("committed"):
-            try:
-                subprocess.run(["git", "add", "reports"], cwd=str(ROOT), capture_output=True, timeout=30)
-                subprocess.run(["git", "-c", "user.name=Hermes", "-c", "user.email=hermes@local",
-                                "commit", "--amend", "--no-edit"], cwd=str(ROOT),
-                               capture_output=True, timeout=60)
-                if not args.no_push:
-                    git_push()
-            except Exception:  # noqa: BLE001
-                pass
+
+    # escribir informe final (con estado real de git/reinicio salvo en dry-run)
+    report = build_report(live, bt, cfg, decision, tests, git, restart, args.dry_run)
+    if data_err:
+        report += f"\n> Backtest no ejecutado: {data_err}\n"
+    (DAILY / f"{day}.md").write_text(report, encoding="utf-8")
+    (REPORTS / "latest.md").write_text(report, encoding="utf-8")
+    (DAILY / f"{day}.json").write_text(json.dumps({
+        "date": day, "dry_run": args.dry_run, "live": live, "backtest": bt,
+        "decision": decision, "tests": tests, "git": git, "restart": restart,
+    }, ensure_ascii=False, default=str), encoding="utf-8")
+    idx = REPORTS / "INDEX.md"
+    lines = idx.read_text(encoding="utf-8").splitlines() if idx.exists() else ["# BOT55AI · índice de revisiones diarias", ""]
+    lines.append(f"- {day}: reports/daily/{day}.md")
+    idx.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    if not args.dry_run:
+        # 2) commit del informe (push propio). Sin --amend ni segundo push del
+        #    mismo commit; si no hay nada que commitear se conserva el estado de
+        #    git del commit sustantivo.
+        r2 = git_commit_push(
+            ["reports/daily", "reports/latest.md", "reports/INDEX.md"],
+            f"BOT55AI revision diaria {day}: informe final",
+            push=not args.no_push,
+        )
+        if r2.get("committed"):
+            git = {"committed": True, "pushed": r2.get("pushed", git.get("pushed")),
+                   "commit": r2.get("commit") or git.get("commit"),
+                   "push_error": r2.get("push_error")}
     print(report)
     return 0
 
