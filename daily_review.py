@@ -455,6 +455,20 @@ VARIANTS: list[tuple[str, dict, str]] = [
 ]
 
 
+def revert_skip_variants(cfg: dict) -> list[tuple[str, dict, str]]:
+    """Variante que quita los vetos de régimen ya aplicados.
+
+    Sin esto, un veto elegido un día concreto se queda para siempre: el baseline
+    del optimizador ya lo incluye y ninguna variante vuelve a medirlo. Solo se
+    ofrece si hay vetos activos; la puerta train+test decide si deben caer.
+    """
+    skips = (cfg.get("ai") or {}).get("skip_regimes") or []
+    if not skips:
+        return []
+    return [("no_skip", {"ai": {"skip_regimes": []}},
+             f"quitar los vetos actuales {list(skips)} (comprobar si siguen ayudando)")]
+
+
 def evaluate_variants(data: list[list], precomp: list[dict], cfg: dict) -> dict:
     split_i = int(len(precomp) * 0.65)
     split_ts = int(data[precomp[split_i]["i"]][0]) if precomp else 0
@@ -474,6 +488,9 @@ def evaluate_variants(data: list[list], precomp: list[dict], cfg: dict) -> dict:
 
     # candidatos fijos
     for name, ov, desc in VARIANTS[1:]:
+        results.append(run_one(name, ov, desc))
+    # vetos ya aplicados: se reevalúa si siguen ayudando
+    for name, ov, desc in revert_skip_variants(cfg):
         results.append(run_one(name, ov, desc))
     # escalas de SL/TP (a priori, sin mirar test)
     for sc in (0.85, 1.15):
