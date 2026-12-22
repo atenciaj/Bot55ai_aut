@@ -4,7 +4,7 @@
 - Cuenta: **971.78 USDT** · 30 operaciones cerradas · acierto 40.0% · PF **0.73** · PnL **-16.96 USDT** · DD máx 2.42%.
 - Posición abierta: no · régimen transition · estado 77 · ε 0.2151.
 - **BOT EN AUTO-PAUSA** (auto-pausa): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas están congeladas y el A/B no acumula datos desde 2026-12-20 04:30 UTC.
-- Cambio aplicado: **skip_bull_calm** — no abrir nuevas entradas en bull_calm (negativo en train).
+- Cambio aplicado: **skip_bull_calm** — no abrir nuevas entradas en bull_calm (régimen negativo en train; mejora PF y PnL en train y test frente al baseline).
 - Backtest: 12959 velas 5m (2026-11-07 → 2026-12-21); corte train/test 2026-12-06T10:20 UTC.
 
 ## 2. Operaciones en vivo

@@ -507,10 +507,10 @@ def evaluate_variants(data: list[list], precomp: list[dict], cfg: dict) -> dict:
     bad = [r for r, (n, pnl) in reg_stats.items() if n >= 5 and pnl < 0]
     for r in bad:
         results.append(run_one(f"skip_{r}", {"ai": {"skip_regimes": [r]}},
-                               f"no abrir nuevas entradas en {r} (negativo en train)"))
+                               f"no abrir nuevas entradas en {r} (régimen negativo en train; se aplica solo si además mejora PF y PnL en train y test)"))
     if len(bad) > 1:
         results.append(run_one("skip_bad_all", {"ai": {"skip_regimes": sorted(bad)}},
-                               f"no operar en {sorted(bad)} (negativos en train)"))
+                               f"no operar en {sorted(bad)} (regímenes negativos en train)"))
 
     base = results[0]
     chosen = None
