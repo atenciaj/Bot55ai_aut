@@ -735,6 +735,10 @@ def build_report(live: dict, bt: dict | None, cfg: dict, decision: dict, tests: 
              f"DD máx {ov['max_dd_pct']}%.")
     L.append(f"- Posición abierta: {'sí (' + str(st.get('position')) + ')' if st.get('position') else 'no'} · "
              f"régimen {st.get('regime')} · estado {st.get('state')} · ε {st.get('epsilon')}.")
+    if st.get("paused"):
+        L.append(f"- **BOT EN AUTO-PAUSA** ({st.get('pause_reason') or 'sin motivo registrado'}): no abrirá "
+                 "entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas "
+                 "están congeladas y el A/B no acumula datos.")
     if decision.get("chosen"):
         c = decision["chosen"]
         L.append(f"- Cambio aplicado: **{c['name']}** — {c['desc']}.")
@@ -802,6 +806,9 @@ def build_report(live: dict, bt: dict | None, cfg: dict, decision: dict, tests: 
     if live["fees_veto"] > 0:
         conj.append(f"Hay {live['fees_veto']} entradas vetadas por comisiones (max_fee_r={cfg.get('max_fee_r')}): "
                     "si el edge bruto es positivo, relajar max_fee_r podría aumentar muestra; se prueba en backtest.")
+    if (live.get("status") or {}).get("paused"):
+        conj.append("Bot en auto-pausa (HALT): las cifras vivas no cambian hasta reanudarlo; "
+                    "decidir en el DESK si se reanuda con la config nueva.")
     worst_reg = next(iter(live["by_regime"].items()), None)
     if worst_reg and worst_reg[1]["pnl"] < 0:
         conj.append(f"Peor régimen en vivo: {worst_reg[0]} ({worst_reg[1]['n']} ops, {worst_reg[1]['pnl']} USDT).")

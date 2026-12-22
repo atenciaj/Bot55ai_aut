@@ -23,5 +23,38 @@ class TestRevertSkipVariant(unittest.TestCase):
         self.assertEqual(ov, {"ai": {"skip_regimes": []}})
 
 
+class TestReportPaused(unittest.TestCase):
+    def _live(self, paused, reason):
+        return {
+            "overall": {"n": 30, "wins": 12, "win_rate": 40.0, "pf": 0.73, "pnl": -16.96,
+                        "avg_pnl": -0.565, "max_dd_pct": 2.42},
+            "status": {"equity": 971.78, "paused": paused, "pause_reason": reason,
+                       "price": 45026.7, "regime": "transition", "state": 77,
+                       "epsilon": 0.2151, "action": 0, "position": None},
+            "exploratory": {"n": 8, "pnl": -8.12, "win_rate": 37.5},
+            "learned": {"n": 22, "pnl": -8.84, "win_rate": 40.9},
+            "countertrend": {"n": 3, "pnl": -4.84, "win_rate": 33.3},
+            "by_side": {}, "by_regime": {}, "by_reason": {}, "by_state": {},
+            "fees_veto": 0, "q": {"active_rows": 17, "nonzero": 26, "top_rows": [],
+                                   "epsilon": 0.2151, "episodes": 53},
+            "last_trades": [],
+        }
+
+    def test_paused_is_flagged(self):
+        rep = daily_review.build_report(
+            self._live(True, "auto-pausa"), None, {"equity": 1000},
+            {"chosen": None, "overrides": {}}, {"ok": True, "tail": "OK"},
+            {"commit": True, "pushed": True}, {"status": "reiniciado"}, False)
+        self.assertIn("BOT EN AUTO-PAUSA", rep)
+        self.assertIn("state/HALT", rep)
+
+    def test_not_paused_no_flag(self):
+        rep = daily_review.build_report(
+            self._live(False, None), None, {"equity": 1000},
+            {"chosen": None, "overrides": {}}, {"ok": True, "tail": "OK"},
+            {"commit": True, "pushed": True}, {"status": "no requerido"}, False)
+        self.assertNotIn("BOT EN AUTO-PAUSA", rep)
+
+
 if __name__ == "__main__":
     unittest.main()

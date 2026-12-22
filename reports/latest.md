@@ -3,6 +3,7 @@
 ## 1. Resumen ejecutivo
 - Cuenta: **971.78 USDT** · 30 operaciones cerradas · acierto 40.0% · PF **0.73** · PnL **-16.96 USDT** · DD máx 2.42%.
 - Posición abierta: no · régimen transition · estado 77 · ε 0.2151.
+- **BOT EN AUTO-PAUSA** (auto-pausa): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas están congeladas y el A/B no acumula datos desde 2026-12-20 04:30 UTC.
 - Cambio aplicado: **skip_bull_calm** — no abrir nuevas entradas en bull_calm (negativo en train).
 - Backtest: 12959 velas 5m (2026-11-07 → 2026-12-21); corte train/test 2026-12-06T10:20 UTC.
 
@@ -61,6 +62,7 @@
 - Las entradas por exploración (q_action=0) acumulan -8.12 USDT en 8 ops: la exploración aleatoria está costando dinero; candidato: `explore_with_trend_only`.
 - Las operaciones contra el régimen dominante acumulan -4.84 USDT en 3 ops; candidato: `block_countertrend`.
 - Peor régimen en vivo: transition (7 ops, -17.39 USDT).
+- Bot en auto-pausa (HALT): las cifras vivas no cambian hasta reanudarlo; decidir en el DESK si se reanuda con la config nueva.
 
 ## 5. Backtests (simulador fiel, 45 días 5m)
 Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseline, ≥15 ops en test, y PnL total superior. Todo lo demás se rechaza.
