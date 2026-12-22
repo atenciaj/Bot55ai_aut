@@ -21,7 +21,7 @@
     "explore_with_trend_only": true,
     "block_countertrend": false,
     "skip_regimes": [
-      "bull_normal"
+      "bull_calm"
     ],
     "sl_scale": 1.0,
     "tp_scale": 1.0
