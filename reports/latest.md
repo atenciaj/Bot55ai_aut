@@ -1,11 +1,11 @@
-# BOT55AI · Revisión diaria 2026-12-22 (00:00 UTC)
+# BOT55AI · Revisión diaria 2026-12-23 (00:00 UTC)
 
 ## 1. Resumen ejecutivo
 - Cuenta: **971.78 USDT** · 30 operaciones cerradas · acierto 40.0% · PF **0.73** · PnL **-16.96 USDT** · DD máx 2.42%.
-- Posición abierta: no · régimen transition · estado 77 · ε 0.2151.
-- **BOT EN AUTO-PAUSA** (auto-pausa): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas están congeladas y el A/B no acumula datos desde 2026-12-20 04:30 UTC.
-- Cambio aplicado: **skip_bull_calm** — no abrir nuevas entradas en bull_calm (régimen negativo en train; mejora PF y PnL en train y test frente al baseline).
-- Backtest: 12959 velas 5m (2026-11-07 → 2026-12-21); corte train/test 2026-12-06T10:20 UTC.
+- Posición abierta: no · régimen bull_volatile · estado 91 · ε 0.2151.
+- **BOT EN AUTO-PAUSA** (sin motivo registrado): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas están congeladas y el A/B no acumula datos.
+- Cambio aplicado: **skip_bull_normal** — no abrir nuevas entradas en bull_normal (régimen negativo en train; se aplica solo si además mejora PF y PnL en train y test).
+- Backtest: 12959 velas 5m (2026-11-08 → 2026-12-22); corte train/test 2026-12-07T10:20 UTC.
 
 ## 2. Operaciones en vivo
 - Totales: n=30, ganadas=12, acierto=40.0%, PF=0.73, PnL=-16.96, media=-0.565/op, DD=2.42%.
@@ -61,37 +61,39 @@
 ## 4. Conjeturas automáticas
 - Las entradas por exploración (q_action=0) acumulan -8.12 USDT en 8 ops: la exploración aleatoria está costando dinero; candidato: `explore_with_trend_only`.
 - Las operaciones contra el régimen dominante acumulan -4.84 USDT en 3 ops; candidato: `block_countertrend`.
-- Peor régimen en vivo: transition (7 ops, -17.39 USDT).
 - Bot en auto-pausa (HALT): las cifras vivas no cambian hasta reanudarlo; decidir en el DESK si se reanuda con la config nueva.
+- Peor régimen en vivo: transition (7 ops, -17.39 USDT).
 
 ## 5. Backtests (simulador fiel, 45 días 5m)
 Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseline, ≥15 ops en test, y PnL total superior. Todo lo demás se rechaza.
 
 | Variante | n train | PF train | PnL train | n test | PF test | PnL test | DD test | n full | PnL full | Veredicto |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| base | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | BASE |
-| explore_trend | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | no |
-| block_countertrend | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | no |
-| fee_0.35 | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | no |
-| fee_0.50 | 287 | 0.76 | -176.59 | 134 | 0.85 | -45.66 | 7.25% | 421 | -222.25 | no |
-| trend+block | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | no |
-| trend+fee0.35 | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | no |
-| block+fee0.35 | 221 | 0.95 | -24.12 | 126 | 0.73 | -84.44 | 10.37% | 347 | -108.57 | no |
-| no_skip | 250 | 0.94 | -35.25 | 135 | 0.71 | -104.85 | 13.8% | 385 | -140.10 | no |
-| sl_0.85 | 223 | 0.92 | -41.40 | 91 | 0.67 | -74.41 | 7.45% | 314 | -115.81 | no |
-| tp_0.85 | 239 | 0.93 | -36.06 | 114 | 0.69 | -88.63 | 8.89% | 353 | -124.68 | no |
-| sl_1.15 | 226 | 0.87 | -65.67 | 110 | 0.66 | -92.42 | 10.19% | 336 | -158.09 | no |
-| tp_1.15 | 204 | 1.01 | 2.92 | 107 | 0.66 | -104.91 | 11.64% | 311 | -101.99 | no |
-| skip_bear_volatile | 114 | 0.70 | -105.79 | 97 | 0.95 | -11.42 | 5.8% | 211 | -117.21 | no |
-| skip_bull_volatile | 215 | 0.77 | -123.67 | 110 | 0.78 | -65.01 | 8.48% | 325 | -188.67 | no |
-| skip_transition | 247 | 0.96 | -21.43 | 131 | 0.79 | -73.39 | 8.94% | 378 | -94.82 | PASA |
-| skip_bull_calm | 244 | 1.01 | 6.06 | 118 | 0.87 | -36.36 | 6.96% | 362 | -30.31 | PASA |
-| skip_bad_all | 66 | 0.68 | -85.92 | 76 | 0.82 | -47.63 | 7.05% | 142 | -133.55 | no |
+| base | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | BASE |
+| explore_trend | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | no |
+| block_countertrend | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | no |
+| fee_0.35 | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | no |
+| fee_0.50 | 306 | 0.62 | -297.65 | 129 | 0.90 | -24.03 | 4.1% | 435 | -321.68 | no |
+| trend+block | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | no |
+| trend+fee0.35 | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | no |
+| block+fee0.35 | 250 | 0.81 | -113.26 | 104 | 0.54 | -117.79 | 13.15% | 354 | -231.05 | no |
+| no_skip | 266 | 0.79 | -136.69 | 116 | 0.69 | -76.46 | 8.57% | 382 | -213.15 | no |
+| sl_0.85 | 242 | 0.75 | -154.78 | 100 | 0.63 | -86.24 | 10.85% | 342 | -241.02 | no |
+| tp_0.85 | 269 | 0.78 | -131.10 | 113 | 0.72 | -63.96 | 7.31% | 382 | -195.06 | no |
+| sl_1.15 | 250 | 0.74 | -148.00 | 117 | 0.85 | -36.35 | 6.13% | 367 | -184.34 | no |
+| tp_1.15 | 220 | 0.94 | -32.57 | 121 | 0.69 | -97.59 | 10.67% | 341 | -130.16 | PASA |
+| skip_bear_volatile | 147 | 0.70 | -138.35 | 82 | 1.15 | 26.43 | 3.16% | 229 | -111.91 | no |
+| skip_bull_volatile | 232 | 0.86 | -84.21 | 94 | 0.60 | -99.25 | 11.65% | 326 | -183.46 | PASA |
+| skip_bear_normal | 254 | 0.76 | -149.39 | 118 | 0.89 | -25.43 | 4.85% | 372 | -174.82 | no |
+| skip_bull_normal | 243 | 0.99 | -6.61 | 113 | 0.89 | -28.40 | 4.77% | 356 | -35.01 | PASA |
+| skip_transition | 259 | 0.83 | -112.10 | 115 | 0.76 | -62.59 | 8.1% | 374 | -174.69 | PASA |
+| skip_bear_calm | 260 | 0.84 | -99.55 | 117 | 0.76 | -60.63 | 7.02% | 377 | -160.18 | PASA |
+| skip_bad_all | 26 | 0.64 | -45.09 | 5 | 0.49 | -12.98 | 2.53% | 31 | -58.07 | no |
 
 ## 6. Cambios y verificación
 - Modo: REAL.
-- Config aplicada: {"ai": {"skip_regimes": ["bull_calm"]}}
-- Tests: OK — ['Ran 27 tests in 5.260s', '', 'OK']
+- Config aplicada: {"ai": {"skip_regimes": ["bull_normal"]}}
+- Tests: OK — ['Ran 29 tests in 4.884s', '', 'OK']
 - Git: commit local OK · push OK 
 - Reinicio: reiniciado
 
