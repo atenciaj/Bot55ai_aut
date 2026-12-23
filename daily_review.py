@@ -469,6 +469,30 @@ def revert_skip_variants(cfg: dict) -> list[tuple[str, dict, str]]:
              f"quitar los vetos actuales {list(skips)} (comprobar si siguen ayudando)")]
 
 
+def add_skip_variants(cfg: dict, bad: list[str]) -> list[tuple[str, dict, str]]:
+    """Candidatos de veto de régimen que CONSERVAN los vetos ya aplicados.
+
+    Los candidatos deben partir de `skip_regimes` actual: un override con `[r]` a
+    secas borraría el veto aceptado ayer sin que nadie haya medido el conjunto
+    (el baseline ya lo incluye, pero el override lo pisa). Con la lista vacía el
+    resultado es el mismo de antes: `[r]`.
+    """
+    cur = [str(x) for x in ((cfg.get("ai") or {}).get("skip_regimes") or [])]
+    out: list[tuple[str, dict, str]] = []
+    for r in bad:
+        if r in cur:
+            continue
+        out.append((f"skip_{r}", {"ai": {"skip_regimes": cur + [r]}},
+                    f"no abrir nuevas entradas en {r} sumado a los vetos activos {cur} "
+                    "(régimen negativo en train; se aplica solo si además mejora PF y PnL "
+                    "en train y test)"))
+    union = sorted(set(cur) | set(bad))
+    if len(union) > 1 and union != sorted(cur):
+        out.append(("skip_bad_all", {"ai": {"skip_regimes": union}},
+                    f"no operar en {union} (regímenes negativos en train + vetos activos)"))
+    return out
+
+
 def evaluate_variants(data: list[list], precomp: list[dict], cfg: dict) -> dict:
     split_i = int(len(precomp) * 0.65)
     split_ts = int(data[precomp[split_i]["i"]][0]) if precomp else 0
@@ -505,12 +529,8 @@ def evaluate_variants(data: list[list], precomp: list[dict], cfg: dict) -> dict:
             reg_stats[t["regime"]][0] += 1
             reg_stats[t["regime"]][1] += t["pnl"]
     bad = [r for r, (n, pnl) in reg_stats.items() if n >= 5 and pnl < 0]
-    for r in bad:
-        results.append(run_one(f"skip_{r}", {"ai": {"skip_regimes": [r]}},
-                               f"no abrir nuevas entradas en {r} (régimen negativo en train; se aplica solo si además mejora PF y PnL en train y test)"))
-    if len(bad) > 1:
-        results.append(run_one("skip_bad_all", {"ai": {"skip_regimes": sorted(bad)}},
-                               f"no operar en {sorted(bad)} (regímenes negativos en train)"))
+    for name, ov, desc in add_skip_variants(cfg, bad):
+        results.append(run_one(name, ov, desc))
 
     base = results[0]
     chosen = None

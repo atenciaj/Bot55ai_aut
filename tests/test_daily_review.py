@@ -23,6 +23,30 @@ class TestRevertSkipVariant(unittest.TestCase):
         self.assertEqual(ov, {"ai": {"skip_regimes": []}})
 
 
+class TestAddSkipVariants(unittest.TestCase):
+    def test_sin_vetos_previos_es_igual_que_antes(self):
+        out = daily_review.add_skip_variants({"ai": {"skip_regimes": []}}, ["bull_normal"])
+        self.assertEqual(out, [("skip_bull_normal",
+                                {"ai": {"skip_regimes": ["bull_normal"]}}, out[0][2])])
+        self.assertEqual(len(out), 1)
+
+    def test_conserva_los_vetos_activos(self):
+        out = daily_review.add_skip_variants(
+            {"ai": {"skip_regimes": ["bull_calm"]}}, ["bull_normal", "transition"])
+        names = [n for n, _ov, _d in out]
+        self.assertEqual(names, ["skip_bull_normal", "skip_transition", "skip_bad_all"])
+        self.assertEqual(out[0][1], {"ai": {"skip_regimes": ["bull_calm", "bull_normal"]}})
+        self.assertEqual(out[-1][1], {"ai": {"skip_regimes": ["bull_calm", "bull_normal", "transition"]}})
+
+    def test_no_duplica_un_regimen_ya_vetado(self):
+        out = daily_review.add_skip_variants(
+            {"ai": {"skip_regimes": ["bull_normal"]}}, ["bull_normal", "transition"])
+        self.assertEqual([n for n, _ov, _d in out], ["skip_transition", "skip_bad_all"])
+        for _n, ov, _d in out:
+            sk = ov["ai"]["skip_regimes"]
+            self.assertEqual(len(sk), len(set(sk)))
+
+
 class TestReportPaused(unittest.TestCase):
     def _live(self, paused, reason):
         return {
