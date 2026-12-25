@@ -8,3 +8,4 @@
 - 2026-12-22: reports/daily/2026-12-22.md
 - 2026-12-23: reports/daily/2026-12-23.md
 - 2026-12-24: reports/daily/2026-12-24.md
+- 2026-12-25: reports/daily/2026-12-25.md
