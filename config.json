@@ -21,7 +21,13 @@
     "explore_with_trend_only": true,
     "block_countertrend": false,
     "skip_regimes": [
-      "bear_calm"
+      "bear_calm",
+      "bear_normal",
+      "bear_volatile",
+      "bull_calm",
+      "bull_normal",
+      "transition",
+      "volatile_range"
     ],
     "sl_scale": 1.0,
     "tp_scale": 1.0
