@@ -102,3 +102,10 @@ Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseli
 - Seguir comparando cada día el forward con el backtest; si el PF forward cae por debajo de 0.85 durante 3 revisiones seguidas, replantear la exploración y el sizing.
 - Revisar mañana si las operaciones contra-tendencia o exploratorias cambian tras el ajuste.
 
+
+## 8. Anexo · hipótesis de lado (SHORT vs LONG) verificada en backtest
+- En vivo AUT: SHORT 24 ops −62.85 USDT (acierto 12.5%) vs LONG 36 ops +28.32 (58.3%).
+- Se añadió la palanca `ai.block_sides` (default `[]`, sin efecto) al bot y al simulador, con variantes `long_only` (bloquea SHORT) y `short_only` (bloquea LONG) en el optimizador (+3 tests, 35 en verde).
+- Dry-run sobre la config ya aplicada (skip_bad_all): base 129 ops, +10.19 USDT; `long_only` idéntico a base y `short_only` con 0 ops → con los 7 regímenes vetados el bot ya no abre ningún SHORT en la ventana, así que el sesgo de lado lo explica el veto de régimen. No se aplica nada.
+- `fee_0.50` pasó la puerta en ese dry-run (test PF 1.12 vs 1.06, +14.42 vs +7.30) pero en train quedó idéntico al base y en la corrida de las 00:00 UTC del mismo día daba PF 0.71/0.79: se deja sin aplicar y se vigila mañana.
+- Sin cambios de config; el bot sigue en auto-pausa (PF 0.74 < 0.80) hasta que se reanude en el DESK.

@@ -55,7 +55,7 @@ DEFAULT_CONFIG: dict = {
         "loss_weight": 1.5, "quality_rr": 1.5, "quality_bonus": 1.25,
         "lookback": 100,
         "explore_with_trend_only": False, "block_countertrend": False,
-        "skip_regimes": [], "sl_scale": 1.0, "tp_scale": 1.0,
+        "skip_regimes": [], "block_sides": [], "sl_scale": 1.0, "tp_scale": 1.0,
     },
     "risk": {
         "drawdown_pct": 0.10, "min_trades": 30,
@@ -134,6 +134,13 @@ def validate_config(cfg: dict) -> dict:
     ai["explore_with_trend_only"] = bool(ai.get("explore_with_trend_only", False))
     ai["block_countertrend"] = bool(ai.get("block_countertrend", False))
     ai["skip_regimes"] = [str(x) for x in (ai.get("skip_regimes") or []) if str(x) in REGIME_PARAMS]
+    # vetos por lado: "SHORT" o "LONG" (cualquier otro valor se ignora)
+    seen_sides: list[str] = []
+    for x in (ai.get("block_sides") or []):
+        s = str(x).strip().upper()
+        if s in ("LONG", "SHORT") and s not in seen_sides:
+            seen_sides.append(s)
+    ai["block_sides"] = seen_sides
     ai["sl_scale"] = float(ai.get("sl_scale", 1.0))
     ai["tp_scale"] = float(ai.get("tp_scale", 1.0))
     if not (0.5 <= ai["sl_scale"] <= 2.0) or not (0.5 <= ai["tp_scale"] <= 2.0):
@@ -426,6 +433,8 @@ class Bot55AI:
                        (action == SELL and obs.regime.startswith("bull_")):
                         action = HOLD
                 if action in (BUY, SELL) and obs.regime in c["ai"].get("skip_regimes", []):
+                    action = HOLD
+                if action in (BUY, SELL) and ("LONG" if action == BUY else "SHORT") in c["ai"].get("block_sides", []):
                     action = HOLD
                 # HALT manual (p.ej. botón HALT del BOT DESK): no abrir nuevas entradas
                 if (self.state_dir / "HALT").exists() and not self.agent.is_paused() \

@@ -50,6 +50,12 @@ class TestConfig(unittest.TestCase):
         cfg = bot55ai.validate_config({"symbol": "ethusdt"})
         self.assertEqual(cfg["symbol"], "ETHUSDT")
 
+    def test_block_sides_normalized(self):
+        cfg = bot55ai.validate_config({})
+        self.assertEqual(cfg["ai"]["block_sides"], [])
+        cfg = bot55ai.validate_config({"ai": {"block_sides": ["short", "SHORT", "basura", 3]}})
+        self.assertEqual(cfg["ai"]["block_sides"], ["SHORT"])
+
     def test_rejects_bad_values(self):
         for bad in ({"symbol": "B T"}, {"interval": "99m"}, {"mode": "real"},
                     {"magic": 0}, {"risk_per_trade_pct": 9},

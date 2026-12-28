@@ -400,6 +400,9 @@ def simulate(data: list[list], precomp: list[dict], cfg: dict,
                 action = Q.HOLD
         if action in (Q.BUY, Q.SELL) and regime in (ai.get("skip_regimes") or []):
             action = Q.HOLD
+        if action in (Q.BUY, Q.SELL) and (
+                ("LONG" if action == Q.BUY else "SHORT") in (ai.get("block_sides") or [])):
+            action = Q.HOLD
 
         if action == Q.CLOSE and position is not None:
             close_pos(close, "signal_close", close_time, state)
@@ -452,6 +455,10 @@ VARIANTS: list[tuple[str, dict, str]] = [
      "exploración con tendencia + max_fee_r 0.35"),
     ("block+fee0.35", {"ai": {"block_countertrend": True}, "max_fee_r": 0.35},
      "bloqueo contra-tendencia + max_fee_r 0.35"),
+    ("long_only", {"ai": {"block_sides": ["SHORT"]}},
+     "no abrir SHORT (el vivo acumula las pérdidas en el lado corto); solo LONG"),
+    ("short_only", {"ai": {"block_sides": ["LONG"]}},
+     "no abrir LONG (control simétrico de long_only)"),
 ]
 
 
@@ -914,7 +921,7 @@ def main() -> int:
             overrides = chosen.get("overrides") or {}
             # solo palancas permitidas
             allowed_ai = {"explore_with_trend_only", "block_countertrend",
-                          "skip_regimes", "sl_scale", "tp_scale"}
+                          "skip_regimes", "block_sides", "sl_scale", "tp_scale"}
             safe: dict = {}
             for k, v in overrides.items():
                 if k == "max_fee_r":
@@ -926,6 +933,9 @@ def main() -> int:
                             continue
                         if kk == "skip_regimes":
                             safe[k][kk] = [str(x) for x in (vv or [])]
+                        elif kk == "block_sides":
+                            safe[k][kk] = [str(x).upper() for x in (vv or [])
+                                           if str(x).upper() in ("LONG", "SHORT")]
                         elif kk in ("sl_scale", "tp_scale"):
                             safe[k][kk] = float(vv)
                         else:

@@ -47,6 +47,20 @@ class TestAddSkipVariants(unittest.TestCase):
             self.assertEqual(len(sk), len(set(sk)))
 
 
+class TestBlockSidesVariants(unittest.TestCase):
+    def test_variantes_de_lado_existen(self):
+        names = {n: ov for n, ov, _d in daily_review.VARIANTS}
+        self.assertEqual(names["long_only"], {"ai": {"block_sides": ["SHORT"]}})
+        self.assertEqual(names["short_only"], {"ai": {"block_sides": ["LONG"]}})
+
+    def test_override_de_lado_conserva_vetos_de_regimen(self):
+        cfg = {"ai": {"skip_regimes": ["transition"], "block_sides": []}}
+        merged = daily_review._apply_overrides(cfg, {"ai": {"block_sides": ["SHORT"]}})
+        self.assertEqual(merged["ai"]["skip_regimes"], ["transition"])
+        self.assertEqual(merged["ai"]["block_sides"], ["SHORT"])
+        self.assertEqual(cfg["ai"]["block_sides"], [])
+
+
 class TestReportPaused(unittest.TestCase):
     def _live(self, paused, reason):
         return {
