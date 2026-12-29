@@ -39,5 +39,5 @@
     "min_profit_factor": 0.8
   },
   "state_dir": "state",
-  "max_fee_r": 0.35
+  "max_fee_r": 0.5
 }
