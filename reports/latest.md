@@ -88,8 +88,8 @@ Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseli
 ## 6. Cambios y verificación
 - Modo: REAL.
 - Config aplicada: {}
-- Tests: OK — ['Ran 37 tests in 2.155s', '', 'OK']
-- Git: commit local OK · push NO (fatal: could not read Username for 'https://github.com': terminal prompts disabled)
+- Tests: OK — ['Ran 37 tests in 4.094s', '', 'OK']
+- Git: sin cambios de config/código que commitear; este informe se commitea y se pushea a continuación (ver `git log -1` y el remoto).
 - Reinicio: no requerido
 
 ## 7. Próximos pasos / hipótesis a vigilar
