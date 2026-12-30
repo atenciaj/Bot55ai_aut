@@ -204,7 +204,27 @@ def live_review(cfg: dict) -> dict:
     except Exception as exc:  # noqa: BLE001
         q_info["error"] = str(exc)
 
+    # contexto del HALT y de la última operación (para no confundir "pausado" con
+    # "operando": un HALT antiguo congela el A/B mientras el control sigue sumando)
+    halt_since = None
+    hp = STATE / "HALT"
+    if hp.exists():
+        try:
+            halt_since = datetime.fromtimestamp(hp.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        except OSError:
+            halt_since = None
+    last_trade_utc = None
+    if enriched:
+        try:
+            lt = max(float(t.get("ts") or 0) for t in enriched)
+            lt = lt / 1000 if lt > 1e11 else lt
+            last_trade_utc = datetime.fromtimestamp(lt, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        except (TypeError, ValueError, OSError):
+            last_trade_utc = None
+
     return {
+        "halt_since": halt_since,
+        "last_trade_utc": last_trade_utc,
         "overall": metrics(enriched, float(cfg["equity"])),
         "status": {k: status.get(k) for k in ("equity", "trades", "wins", "win_rate",
                                                "profit_factor", "epsilon", "paused",
@@ -763,8 +783,14 @@ def build_report(live: dict, bt: dict | None, cfg: dict, decision: dict, tests: 
     L.append(f"- Posición abierta: {'sí (' + str(st.get('position')) + ')' if st.get('position') else 'no'} · "
              f"régimen {st.get('regime')} · estado {st.get('state')} · ε {st.get('epsilon')}.")
     if st.get("paused"):
+        ctx = ""
+        if live.get("halt_since"):
+            ctx = f" `state/HALT` desde {live['halt_since']}"
+            if live.get("last_trade_utc"):
+                ctx += f"; última operación {live['last_trade_utc']}"
         L.append(f"- **BOT EN AUTO-PAUSA** ({st.get('pause_reason') or 'sin motivo registrado'}): no abrirá "
-                 "entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas "
+                 "entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK)."
+                 f"{ctx}. Las métricas vivas "
                  "están congeladas y el A/B no acumula datos.")
     if decision.get("chosen"):
         c = decision["chosen"]
@@ -863,8 +889,12 @@ def build_report(live: dict, bt: dict | None, cfg: dict, decision: dict, tests: 
     L.append(f"- Modo: {_mode}.")
     L.append(f"- Config aplicada: {json.dumps(decision.get('overrides') or {}, ensure_ascii=False)}")
     L.append(f"- Tests: {'OK' if tests.get('ok') else 'FALLAN'} — {tests.get('tail')}")
-    L.append(f"- Git: {'commit local OK' if git.get('commit') else 'sin commit'} · push {'OK' if git.get('pushed') else 'NO'} "
-             f"{('(' + str(git.get('push_error') or git.get('commit_error')) + ')') if not git.get('pushed') and (git.get('push_error') or git.get('commit_error')) else ''}")
+    if git.get("commit"):
+        L.append(f"- Git: commit local OK · push {'OK' if git.get('pushed') else 'NO'} "
+                 f"{('(' + str(git.get('push_error') or git.get('commit_error')) + ')') if not git.get('pushed') and (git.get('push_error') or git.get('commit_error')) else ''}")
+    else:
+        L.append("- Git: sin cambios de config/código que commitear; este informe se commitea y se "
+                 "pushea a continuación (ver `git log -1` y el remoto).")
     L.append(f"- Reinicio: {restart.get('status')}")
     L.append("")
     L.append("## 7. Próximos pasos / hipótesis a vigilar")

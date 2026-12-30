@@ -93,6 +93,25 @@ class TestReportPaused(unittest.TestCase):
             {"commit": True, "pushed": True}, {"status": "no requerido"}, False)
         self.assertNotIn("BOT EN AUTO-PAUSA", rep)
 
+    def test_paused_muestra_desde_cuando_y_ultima_operacion(self):
+        live = self._live(True, None)
+        live["halt_since"] = "2026-12-29 00:01 UTC"
+        live["last_trade_utc"] = "2026-12-27 22:09 UTC"
+        rep = daily_review.build_report(
+            live, None, {"equity": 1000},
+            {"chosen": None, "overrides": {}}, {"ok": True, "tail": "OK"},
+            {"commit": True, "pushed": True}, {"status": "no requerido"}, False)
+        self.assertIn("`state/HALT` desde 2026-12-29 00:01 UTC", rep)
+        self.assertIn("última operación 2026-12-27 22:09 UTC", rep)
+
+    def test_sin_cambios_no_afirma_push_roto(self):
+        rep = daily_review.build_report(
+            self._live(False, None), None, {"equity": 1000},
+            {"chosen": None, "overrides": {}}, {"ok": True, "tail": "OK"},
+            {"commit": None, "pushed": False}, {"status": "no requerido"}, False)
+        self.assertNotIn("push NO", rep)
+        self.assertIn("sin cambios de config/código", rep)
+
 
 if __name__ == "__main__":
     unittest.main()
