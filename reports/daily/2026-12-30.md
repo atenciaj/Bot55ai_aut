@@ -3,7 +3,7 @@
 ## 1. Resumen ejecutivo
 - Cuenta: **954.21 USDT** · 60 operaciones cerradas · acierto 40.0% · PF **0.73** · PnL **-34.53 USDT** · DD máx 3.54%.
 - Posición abierta: no · régimen quiet_range · estado 26 · ε 0.1851.
-- **BOT EN AUTO-PAUSA** (sin motivo registrado): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). Las métricas vivas están congeladas y el A/B no acumula datos.
+- **BOT EN AUTO-PAUSA** (sin motivo registrado): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). `state/HALT` desde 2026-12-29 00:01 UTC; última operación 2026-12-27 22:09 UTC. Las métricas vivas están congeladas y el A/B no acumula datos.
 - Cambios: **ninguno** (ninguna variante superó al baseline en train y test).
 - Backtest: 12959 velas 5m (2026-11-15 → 2026-12-29); corte train/test 2026-12-14T10:20 UTC.
 
@@ -88,8 +88,8 @@ Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseli
 ## 6. Cambios y verificación
 - Modo: REAL.
 - Config aplicada: {}
-- Tests: OK — ['Ran 35 tests in 5.827s', '', 'OK']
-- Git: sin commit · push NO 
+- Tests: OK — ['Ran 37 tests in 2.155s', '', 'OK']
+- Git: commit local OK · push NO (fatal: could not read Username for 'https://github.com': terminal prompts disabled)
 - Reinicio: no requerido
 
 ## 7. Próximos pasos / hipótesis a vigilar
