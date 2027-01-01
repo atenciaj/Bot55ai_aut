@@ -17,3 +17,4 @@
 - 2026-12-30: reports/daily/2026-12-30.md
 - 2026-12-30: reports/daily/2026-12-30.md
 - 2026-12-31: reports/daily/2026-12-31.md
+- 2027-01-01: reports/daily/2027-01-01.md
