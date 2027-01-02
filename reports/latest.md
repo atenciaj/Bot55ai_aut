@@ -1,11 +1,11 @@
-# BOT55AI · Revisión diaria 2027-01-01 (00:00 UTC)
+# BOT55AI · Revisión diaria 2027-01-02 (00:00 UTC)
 
 ## 1. Resumen ejecutivo
 - Cuenta: **954.21 USDT** · 60 operaciones cerradas · acierto 40.0% · PF **0.73** · PnL **-34.53 USDT** · DD máx 3.54%.
-- Posición abierta: no · régimen transition · estado 37 · ε 0.1851.
+- Posición abierta: no · régimen bear_volatile · estado 16 · ε 0.1851.
 - **BOT EN AUTO-PAUSA** (sin motivo registrado): no abrirá entradas nuevas mientras exista `state/HALT` (Reanudar en el DESK). `state/HALT` desde 2026-12-29 00:01 UTC; última operación 2026-12-27 22:09 UTC. Las métricas vivas están congeladas y el A/B no acumula datos.
 - Cambios: **ninguno** (ninguna variante superó al baseline en train y test).
-- Backtest: 12959 velas 5m (2026-11-17 → 2026-12-31); corte train/test 2026-12-16T10:20 UTC.
+- Backtest: 12959 velas 5m (2026-11-18 → 2027-01-01); corte train/test 2026-12-17T10:20 UTC.
 
 ## 2. Operaciones en vivo
 - Totales: n=60, ganadas=24, acierto=40.0%, PF=0.73, PnL=-34.53, media=-0.575/op, DD=3.54%.
@@ -69,28 +69,26 @@ Criterio de aceptación: mejora de PF y PnL en **train y test** frente al baseli
 
 | Variante | n train | PF train | PnL train | n test | PF test | PnL test | DD test | n full | PnL full | Veredicto |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| base | 69 | 0.94 | -8.10 | 65 | 1.31 | 35.48 | 2.14% | 134 | 27.38 | BASE |
-| explore_trend | 69 | 0.94 | -8.10 | 65 | 1.31 | 35.48 | 2.14% | 134 | 27.38 | no |
-| block_countertrend | 69 | 0.94 | -8.10 | 65 | 1.31 | 35.48 | 2.14% | 134 | 27.38 | no |
-| fee_0.35 | 64 | 1.03 | 3.63 | 66 | 1.00 | 0.13 | 4.1% | 130 | 3.75 | no |
-| fee_0.50 | 69 | 0.94 | -8.10 | 65 | 1.31 | 35.48 | 2.14% | 134 | 27.38 | no |
-| trend+block | 69 | 0.94 | -8.10 | 65 | 1.31 | 35.48 | 2.14% | 134 | 27.38 | no |
-| trend+fee0.35 | 64 | 1.03 | 3.63 | 66 | 1.00 | 0.13 | 4.1% | 130 | 3.75 | no |
-| block+fee0.35 | 64 | 1.03 | 3.63 | 66 | 1.00 | 0.13 | 4.1% | 130 | 3.75 | no |
-| long_only | 69 | 0.94 | -8.10 | 65 | 1.31 | 35.48 | 2.14% | 134 | 27.38 | no |
+| base | 70 | 1.11 | 14.50 | 63 | 1.09 | 11.43 | 2.11% | 133 | 25.93 | BASE |
+| explore_trend | 70 | 1.11 | 14.50 | 63 | 1.09 | 11.43 | 2.11% | 133 | 25.93 | no |
+| block_countertrend | 70 | 1.11 | 14.50 | 63 | 1.09 | 11.43 | 2.11% | 133 | 25.93 | no |
+| fee_0.35 | 70 | 1.11 | 14.50 | 60 | 0.86 | -18.10 | 4.7% | 130 | -3.60 | no |
+| fee_0.50 | 70 | 1.11 | 14.50 | 63 | 1.09 | 11.43 | 2.11% | 133 | 25.93 | no |
+| trend+block | 70 | 1.11 | 14.50 | 63 | 1.09 | 11.43 | 2.11% | 133 | 25.93 | no |
+| trend+fee0.35 | 70 | 1.11 | 14.50 | 60 | 0.86 | -18.10 | 4.7% | 130 | -3.60 | no |
+| block+fee0.35 | 70 | 1.11 | 14.50 | 60 | 0.86 | -18.10 | 4.7% | 130 | -3.60 | no |
+| long_only | 70 | 1.11 | 14.50 | 63 | 1.09 | 11.43 | 2.11% | 133 | 25.93 | no |
 | short_only | 0 | — | 0.00 | 0 | — | 0.00 | 0.0% | 0 | 0.00 | no |
-| no_skip | 370 | 0.87 | -133.61 | 119 | 0.59 | -128.88 | 15.45% | 489 | -262.49 | no |
-| sl_0.85 | 80 | 0.89 | -20.05 | 69 | 1.05 | 7.48 | 3.49% | 149 | -12.57 | no |
-| tp_0.85 | 78 | 0.79 | -32.43 | 73 | 0.96 | -5.12 | 2.35% | 151 | -37.55 | no |
-| sl_1.15 | 60 | 0.84 | -19.36 | 61 | 1.10 | 10.43 | 2.86% | 121 | -8.93 | no |
-| tp_1.15 | 60 | 0.89 | -14.03 | 63 | 1.18 | 22.01 | 2.33% | 123 | 7.99 | no |
-| skip_bull_volatile | 0 | — | 0.00 | 0 | — | 0.00 | 0.0% | 0 | 0.00 | no |
-| skip_bad_all | 0 | — | 0.00 | 0 | — | 0.00 | 0.0% | 0 | 0.00 | no |
+| no_skip | 371 | 0.91 | -94.98 | 110 | 0.66 | -96.46 | 11.16% | 481 | -191.45 | no |
+| sl_0.85 | 81 | 0.92 | -14.33 | 72 | 0.82 | -29.84 | 5.81% | 153 | -44.17 | no |
+| tp_0.85 | 84 | 0.90 | -16.36 | 62 | 1.04 | 3.98 | 1.62% | 146 | -12.38 | no |
+| sl_1.15 | 64 | 0.91 | -11.26 | 61 | 0.83 | -19.82 | 3.7% | 125 | -31.08 | no |
+| tp_1.15 | 65 | 0.90 | -13.61 | 57 | 1.07 | 8.61 | 2.47% | 122 | -5.01 | no |
 
 ## 6. Cambios y verificación
 - Modo: REAL.
 - Config aplicada: {}
-- Tests: OK — ['Ran 37 tests in 4.436s', '', 'OK']
+- Tests: OK — ['Ran 37 tests in 4.502s', '', 'OK']
 - Git: sin cambios de config/código que commitear; este informe se commitea y se pushea a continuación (ver `git log -1` y el remoto).
 - Reinicio: no requerido
 
